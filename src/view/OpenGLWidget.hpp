@@ -1,0 +1,56 @@
+//
+// Created by syq on 24-4-1.
+//
+
+#pragma once
+
+#include <QOpenGLWidget>
+#include <QOpenGLFunctions>
+#include <QOpenGLFunctions_3_3_Core>
+#include <QOpenGLVertexArrayObject>
+#include <QOpenGLBuffer>
+#include <QOpenGLShaderProgram>
+#include <QOpenGLFramebufferObject>
+#include <QMouseEvent>
+#include <memory>
+#include <filesystem>
+#include "Mesh.hpp"
+#include "ArcballCamera.hpp"
+
+namespace fs = std::filesystem;
+
+QT_FORWARD_DECLARE_CLASS(QOpenGLShaderProgram)
+QT_FORWARD_DECLARE_CLASS(QOpenGLContext)
+QT_FORWARD_DECLARE_CLASS(QOpenGLFramebufferObject)
+QT_FORWARD_DECLARE_CLASS(QOffscreenSurface)
+
+class OpenGLWidget : public QOpenGLWidget, QOpenGLFunctions_3_3_Core {
+Q_OBJECT
+
+public:
+    int screen_width{};
+    int screen_height{};
+    explicit OpenGLWidget(QWidget *parent);
+    ~OpenGLWidget() override;
+    QVector2D ConvertToNDC(QPoint pos) const;
+    void LoadSubMesh(const std::shared_ptr<SubMesh>& mesh);
+    void DrawMesh(const std::shared_ptr<Mesh>& mesh);
+
+protected:
+    void initializeGL() override;
+    void resizeGL(int w, int h) override;
+    void paintGL() override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+
+private:
+    bool mouse_click = false;
+    float zoom = 45.0f;
+    QMatrix4x4 projection;
+    std::shared_ptr<QOpenGLShaderProgram> program;
+    std::shared_ptr<ArcballCamera> camera;
+    std::shared_ptr<Mesh> tooth;
+    void UpdateProj();
+};
