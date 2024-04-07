@@ -1,5 +1,7 @@
 #version 330 core
 
+#define NUM_POINT_LIGHT 3
+
 in vec2 fTexCoord;
 in vec3 fNormal;
 in vec3 fPosition;
@@ -15,7 +17,7 @@ struct Material {
 uniform bool blinn;
 uniform sampler2D fTexture;
 uniform vec3 fViewPos;                              //视点位置
-uniform vec3 fLightPos;                             //光源位置
+uniform vec3 fLightPos[NUM_POINT_LIGHT];            //光源位置
 uniform Material material;                          //物体材质
 
 
@@ -44,6 +46,9 @@ vec3 GetLightPoint(vec3 lightPos, vec3 norm) {
 
 void main() {
     vec3 norm = normalize(fNormal);
-    vec3 light = GetLightPoint(fLightPos, norm);
+    vec3 light = vec3(0.0);
+    for(int i = 0; i < NUM_POINT_LIGHT; ++i) {
+        light += GetLightPoint(fLightPos[i], norm);
+    }
     color = vec4(light, 1.0);
 }

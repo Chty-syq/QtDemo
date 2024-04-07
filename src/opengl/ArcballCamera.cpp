@@ -5,7 +5,7 @@
 #include "ArcballCamera.hpp"
 
 ArcballCamera::ArcballCamera(QVector3D position, float radius): position(position), radius(radius) {
-    this->pose = QQuaternion::fromAxisAndAngle({1.0f, 0.0f, 0.0f}, 0.0f);
+    this->pose = QQuaternion();
 }
 
 void ArcballCamera::SetMouseStart(QVector2D pos) {

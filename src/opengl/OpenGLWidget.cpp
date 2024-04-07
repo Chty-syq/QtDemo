@@ -5,12 +5,12 @@
 #include "OpenGLWidget.hpp"
 
 OpenGLWidget::OpenGLWidget(QWidget *parent) : QOpenGLWidget(parent) {
-    this->camera = std::make_shared<ArcballCamera>(QVector3D(0.0f, 0.0f, -100.0f), 1.0f);
+    this->camera = std::make_shared<ArcballCamera>(QVector3D(0.0f, 0.0f, -70.0f), 1.0f);
 }
 
 OpenGLWidget::~OpenGLWidget() {
     makeCurrent();
-    tooth.reset();
+    meshes.clear();
     doneCurrent();
 };
 
@@ -26,10 +26,10 @@ void OpenGLWidget::initializeGL() {
     if (!program->bind()) qDebug() << "Error binding shader";
     program->release();
 
+    light_pos = { QVector3D(0, 50, 0), QVector3D(0, -50, 0), QVector3D(-50, 0, 0) };
     //auto model_dir = fs::current_path().parent_path() / "resources" / "models" / "Patrick" / "Patrick.obj";
-    auto model_dir = fs::current_path().parent_path() / "resources" / "models" / "lower.stl";
-    tooth = std::make_shared<Mesh>(QString::fromStdString(model_dir));
-
+    //meshes.append(std::make_shared<Mesh>(QString::fromStdString(fs::current_path().parent_path() / "resources" / "models" / "lower.stl")));
+    //meshes.append(std::make_shared<Mesh>(QString::fromStdString(fs::current_path().parent_path() / "resources" / "models" / "upper.stl")));
 }
 
 void OpenGLWidget::resizeGL(int w, int h) {
@@ -40,7 +40,9 @@ void OpenGLWidget::resizeGL(int w, int h) {
 
 
 void OpenGLWidget::paintGL() {
-    DrawMesh(tooth);
+    for(const auto &mesh : meshes) {
+        DrawMesh(mesh);
+    }
 }
 
 void OpenGLWidget::mousePressEvent(QMouseEvent *event) {
@@ -105,11 +107,16 @@ void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh) {
     program->setUniformValue("view", view);
     program->setUniformValue("model", QMatrix4x4());
     program->setUniformValue("fTexture", 0);
-    program->setUniformValue("fLightPos", QVector3D(0, 0, 5));
+//    program->setUniformValue("fLightPos[0]", QVector3D(0, 0, 50));
+//    program->setUniformValue("fLightPos[1]", QVector3D(0, 0, -50));
+    program->setUniformValue("fLightPos[2]", QVector3D(0, 50, 0));
+    program->setUniformValue("fLightPos[1]", QVector3D(0, -50, 0));
+    program->setUniformValue("fLightPos[0]", QVector3D(-50, 0, 0));
+//    program->setUniformValue("fLightPos[1]", QVector3D(-50, 0, 0));
     program->setUniformValue("fViewPos", camera->position);
     program->setUniformValue("blinn", true);
     program->setUniformValue("material.mAmbient", QVector3D(0.1f, 0.1f, 0.1f));
-    program->setUniformValue("material.mDiffuse", QVector3D(1.0f, 1.0f, 1.0f));
+    program->setUniformValue("material.mDiffuse", QVector3D(1.0f, 1.0f, 1.0f) * 0.5);
     program->setUniformValue("material.mSpecular", QVector3D(1.0f, 1.0f, 1.0f));
     program->setUniformValue("material.mShininess", 24.0f);
     for (const auto &submesh: mesh->sub_meshes) {
@@ -144,4 +151,14 @@ QVector2D OpenGLWidget::ConvertToNDC(QPoint pos) const {
 void OpenGLWidget::UpdateProj() {
     projection.setToIdentity();
     projection.perspective(zoom, GLfloat(screen_width) / GLfloat(screen_height), 0.1f, 100.0f);
+}
+
+void OpenGLWidget::SetPoseDefault() {
+    camera->pose = camera->pose_cur = QQuaternion();
+    update();
+}
+
+void OpenGLWidget::AddMesh(const QString &path) {
+    auto mesh = std::make_shared<Mesh>(path);
+    this->meshes.append(mesh);
 }

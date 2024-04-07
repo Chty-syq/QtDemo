@@ -35,6 +35,8 @@ public:
     QVector2D ConvertToNDC(QPoint pos) const;
     void LoadSubMesh(const std::shared_ptr<SubMesh>& mesh);
     void DrawMesh(const std::shared_ptr<Mesh>& mesh);
+    void AddMesh(const QString &path);
+    void SetPoseDefault();
 
 protected:
     void initializeGL() override;
@@ -51,6 +53,7 @@ private:
     QMatrix4x4 projection;
     std::shared_ptr<QOpenGLShaderProgram> program;
     std::shared_ptr<ArcballCamera> camera;
-    std::shared_ptr<Mesh> tooth;
+    QVector<QVector3D> light_pos;
+    QVector<std::shared_ptr<Mesh>> meshes;
     void UpdateProj();
 };

@@ -7,6 +7,8 @@
 #include <QPushButton>
 #include <QProgressBar>
 #include <QSlider>
+#include <QToolBar>
+#include <QFileDialog>
 #include <memory>
 #include "OpenGLWidget.hpp"
 
@@ -24,6 +26,11 @@ public:
 
 private:
     Ui::View *ui;
+    std::shared_ptr<QToolBar> tool_bar;
+    std::shared_ptr<QAction> action_load_mesh;
     std::shared_ptr<OpenGLWidget> opengl_widget;
+    std::shared_ptr<QPushButton> pose_default_button;
+    void LoadToolBar();
+    void LoadMesh();
 };
 

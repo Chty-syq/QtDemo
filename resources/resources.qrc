@@ -7,4 +7,8 @@
         <file>models/lower.stl</file>
         <file>models/upper.stl</file>
     </qresource>
+    <qresource>
+        <file>icons/folder.png</file>
+        <file>icons/info.png</file>
+    </qresource>
 </RCC>
