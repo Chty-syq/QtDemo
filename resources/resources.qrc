@@ -2,6 +2,8 @@
     <qresource>
         <file>shaders/graph_fs.glsl</file>
         <file>shaders/graph_vs.glsl</file>
+        <file>shaders/grid_fs.glsl</file>
+        <file>shaders/grid_vs.glsl</file>
     </qresource>
     <qresource>
         <file>models/lower.stl</file>

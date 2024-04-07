@@ -14,29 +14,37 @@
    <string>View</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="OpenGLWidget" name="opengl_widget">
-    <property name="geometry">
-     <rect>
-      <x>10</x>
-      <y>30</y>
-      <width>781</width>
-      <height>551</height>
-     </rect>
+   <property name="sizePolicy">
+    <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+     <horstretch>0</horstretch>
+     <verstretch>0</verstretch>
+    </sizepolicy>
+   </property>
+   <layout class="QGridLayout" name="gridLayout" rowstretch="0" columnstretch="0,0">
+    <property name="sizeConstraint">
+     <enum>QLayout::SetDefaultConstraint</enum>
     </property>
-   </widget>
-   <widget class="QPushButton" name="pose_default_button">
-    <property name="geometry">
-     <rect>
-      <x>810</x>
-      <y>30</y>
-      <width>89</width>
-      <height>25</height>
-     </rect>
+    <property name="spacing">
+     <number>60</number>
     </property>
-    <property name="text">
-     <string>初始位姿</string>
-    </property>
-   </widget>
+    <item row="0" column="0">
+     <widget class="OpenGLWidget" name="opengl_widget">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="MinimumExpanding" vsizetype="MinimumExpanding">
+        <horstretch>0</horstretch>
+        <verstretch>0</verstretch>
+       </sizepolicy>
+      </property>
+     </widget>
+    </item>
+    <item row="0" column="1">
+     <widget class="QPushButton" name="pose_default_button">
+      <property name="text">
+       <string>初始位姿</string>
+      </property>
+     </widget>
+    </item>
+   </layout>
   </widget>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">

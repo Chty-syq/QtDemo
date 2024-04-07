@@ -32,9 +32,11 @@ public:
     int screen_height{};
     explicit OpenGLWidget(QWidget *parent);
     ~OpenGLWidget() override;
+    std::shared_ptr<QOpenGLShaderProgram> LoadShader(const QString &vs, const QString &fs);
     QVector2D ConvertToNDC(QPoint pos) const;
     void LoadSubMesh(const std::shared_ptr<SubMesh>& mesh);
     void DrawMesh(const std::shared_ptr<Mesh>& mesh);
+    void DrawPlane();
     void AddMesh(const QString &path);
     void SetPoseDefault();
 
@@ -51,7 +53,10 @@ private:
     bool mouse_click = false;
     float zoom = 45.0f;
     QMatrix4x4 projection;
-    std::shared_ptr<QOpenGLShaderProgram> program;
+
+    std::shared_ptr<QOpenGLShaderProgram> graph_shader;
+    std::shared_ptr<QOpenGLShaderProgram> plane_shader;
+
     std::shared_ptr<ArcballCamera> camera;
     QVector<QVector3D> light_pos;
     QVector<std::shared_ptr<Mesh>> meshes;

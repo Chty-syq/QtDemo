@@ -5,7 +5,7 @@
 #include "OpenGLWidget.hpp"
 
 OpenGLWidget::OpenGLWidget(QWidget *parent) : QOpenGLWidget(parent) {
-    this->camera = std::make_shared<ArcballCamera>(QVector3D(0.0f, 0.0f, -70.0f), 1.0f);
+    this->camera = std::make_shared<ArcballCamera>(QVector3D(0.0f, 0.0f, -70.0f), 5.0f);
 }
 
 OpenGLWidget::~OpenGLWidget() {
@@ -16,20 +16,14 @@ OpenGLWidget::~OpenGLWidget() {
 
 void OpenGLWidget::initializeGL() {
     initializeOpenGLFunctions();
-    glEnable(GL_DEPTH_TEST);
-    glClearColor(0, 0.5, 0.7, 1);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_BLEND);
+    glClearColor(0.25, 0.25, 0.25, 1);
 
-    program = std::make_shared<QOpenGLShaderProgram>();
-    if (!program->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/shaders/graph_vs.glsl"))   qDebug() << "Error loading vertex shader";
-    if (!program->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/shaders/graph_fs.glsl")) qDebug() << "Error loading fragment shader";
-    if (!program->link()) qDebug() << "Error linking shader";
-    if (!program->bind()) qDebug() << "Error binding shader";
-    program->release();
+    graph_shader = LoadShader(":/shaders/graph_vs.glsl", ":/shaders/graph_fs.glsl");
+    plane_shader = LoadShader(":/shaders/grid_vs.glsl", ":/shaders/grid_fs.glsl");
 
     light_pos = { QVector3D(0, 50, 0), QVector3D(0, -50, 0), QVector3D(-50, 0, 0) };
-    //auto model_dir = fs::current_path().parent_path() / "resources" / "models" / "Patrick" / "Patrick.obj";
-    //meshes.append(std::make_shared<Mesh>(QString::fromStdString(fs::current_path().parent_path() / "resources" / "models" / "lower.stl")));
-    //meshes.append(std::make_shared<Mesh>(QString::fromStdString(fs::current_path().parent_path() / "resources" / "models" / "upper.stl")));
 }
 
 void OpenGLWidget::resizeGL(int w, int h) {
@@ -40,6 +34,9 @@ void OpenGLWidget::resizeGL(int w, int h) {
 
 
 void OpenGLWidget::paintGL() {
+    glDisable(GL_DEPTH_TEST);
+    DrawPlane();
+    glEnable(GL_DEPTH_TEST);
     for(const auto &mesh : meshes) {
         DrawMesh(mesh);
     }
@@ -74,8 +71,18 @@ void OpenGLWidget::wheelEvent(QWheelEvent *event) {
     this->update();
 }
 
+std::shared_ptr<QOpenGLShaderProgram> OpenGLWidget::LoadShader(const QString &vs, const QString &fs) {
+    auto program = std::make_shared<QOpenGLShaderProgram>();
+    if (!program->addShaderFromSourceFile(QOpenGLShader::Vertex, vs))   qDebug() << "Error loading vertex shader";
+    if (!program->addShaderFromSourceFile(QOpenGLShader::Fragment, fs)) qDebug() << "Error loading fragment shader";
+    if (!program->link()) qDebug() << "Error linking shader";
+    if (!program->bind()) qDebug() << "Error binding shader";
+    program->release();
+    return program;
+}
+
 void OpenGLWidget::LoadSubMesh(const std::shared_ptr<SubMesh>& mesh) {
-    program->bind();
+    graph_shader->bind();
     mesh->vao.create();
     QOpenGLVertexArrayObject::Binder binder(&mesh->vao);
 
@@ -89,12 +96,12 @@ void OpenGLWidget::LoadSubMesh(const std::shared_ptr<SubMesh>& mesh) {
     mesh->ebo.bind();
     mesh->ebo.allocate(mesh->indices.constData(), mesh->indices.size() * sizeof(GLuint));
 
-    program->setAttributeBuffer(0, GL_FLOAT, 0, 3, sizeof(Vertex));
-    program->enableAttributeArray(0);
-    program->setAttributeBuffer(1, GL_FLOAT, offsetof(Vertex, tex_coords), 2, sizeof(Vertex));
-    program->enableAttributeArray(1);
-    program->setAttributeBuffer(2, GL_FLOAT, offsetof(Vertex, normal), 3, sizeof(Vertex));
-    program->enableAttributeArray(2);
+    graph_shader->setAttributeBuffer(0, GL_FLOAT, 0, 3, sizeof(Vertex));
+    graph_shader->enableAttributeArray(0);
+    graph_shader->setAttributeBuffer(1, GL_FLOAT, offsetof(Vertex, tex_coords), 2, sizeof(Vertex));
+    graph_shader->enableAttributeArray(1);
+    graph_shader->setAttributeBuffer(2, GL_FLOAT, offsetof(Vertex, normal), 3, sizeof(Vertex));
+    graph_shader->enableAttributeArray(2);
     mesh->initialized = true;
 }
 
@@ -102,23 +109,23 @@ void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh) {
     QMatrix4x4 view;
     view.translate(camera->position);
     view.rotate(camera->pose_cur);
-    program->bind();
-    program->setUniformValue("projection", projection);
-    program->setUniformValue("view", view);
-    program->setUniformValue("model", QMatrix4x4());
-    program->setUniformValue("fTexture", 0);
+    graph_shader->bind();
+    graph_shader->setUniformValue("projection", projection);
+    graph_shader->setUniformValue("view", view);
+    graph_shader->setUniformValue("model", QMatrix4x4());
+    graph_shader->setUniformValue("fTexture", 0);
 //    program->setUniformValue("fLightPos[0]", QVector3D(0, 0, 50));
 //    program->setUniformValue("fLightPos[1]", QVector3D(0, 0, -50));
-    program->setUniformValue("fLightPos[2]", QVector3D(0, 50, 0));
-    program->setUniformValue("fLightPos[1]", QVector3D(0, -50, 0));
-    program->setUniformValue("fLightPos[0]", QVector3D(-50, 0, 0));
+    graph_shader->setUniformValue("fLightPos[2]", QVector3D(0, 50, 0));
+    graph_shader->setUniformValue("fLightPos[1]", QVector3D(0, -50, 0));
+    graph_shader->setUniformValue("fLightPos[0]", QVector3D(-50, 0, 0));
 //    program->setUniformValue("fLightPos[1]", QVector3D(-50, 0, 0));
-    program->setUniformValue("fViewPos", camera->position);
-    program->setUniformValue("blinn", true);
-    program->setUniformValue("material.mAmbient", QVector3D(0.1f, 0.1f, 0.1f));
-    program->setUniformValue("material.mDiffuse", QVector3D(1.0f, 1.0f, 1.0f) * 0.5);
-    program->setUniformValue("material.mSpecular", QVector3D(1.0f, 1.0f, 1.0f));
-    program->setUniformValue("material.mShininess", 24.0f);
+    graph_shader->setUniformValue("fViewPos", camera->position);
+    graph_shader->setUniformValue("blinn", true);
+    graph_shader->setUniformValue("material.mAmbient", QVector3D(0.1f, 0.1f, 0.1f));
+    graph_shader->setUniformValue("material.mDiffuse", QVector3D(1.0f, 1.0f, 1.0f) * 0.5);
+    graph_shader->setUniformValue("material.mSpecular", QVector3D(1.0f, 1.0f, 1.0f));
+    graph_shader->setUniformValue("material.mShininess", 24.0f);
     for (const auto &submesh: mesh->sub_meshes) {
         if (!submesh->initialized) {
             this->LoadSubMesh(submesh);
@@ -137,7 +144,7 @@ void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh) {
             texture.gl_texture->release();
         }
     }
-    program->release();
+    graph_shader->release();
 }
 
 QVector2D OpenGLWidget::ConvertToNDC(QPoint pos) const {
@@ -162,3 +169,15 @@ void OpenGLWidget::AddMesh(const QString &path) {
     auto mesh = std::make_shared<Mesh>(path);
     this->meshes.append(mesh);
 }
+
+void OpenGLWidget::DrawPlane() {
+    QMatrix4x4 view;
+    view.translate(camera->position);
+    view.rotate(camera->pose_cur);
+    plane_shader->bind();
+    plane_shader->setUniformValue("projection", projection);
+    plane_shader->setUniformValue("view", view);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    plane_shader->release();
+}
+
