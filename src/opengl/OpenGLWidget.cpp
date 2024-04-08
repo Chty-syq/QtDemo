@@ -27,9 +27,9 @@ void OpenGLWidget::initializeGL() {
 }
 
 void OpenGLWidget::resizeGL(int w, int h) {
-    screen_width = w;
-    screen_height = h;
-    this->UpdateProj();
+    sw = w;
+    sh = h;
+    this->camera->UpdateProjection(w, h);
 }
 
 
@@ -65,9 +65,9 @@ void OpenGLWidget::mouseMoveEvent(QMouseEvent *event) {
 }
 
 void OpenGLWidget::wheelEvent(QWheelEvent *event) {
-    zoom -= (float)event->angleDelta().y() * 0.01f;
-    zoom = std::min(std::max(zoom, 1.0f), 160.0f);  //限制范围
-    this->UpdateProj();
+    camera->zoom -= (float)event->angleDelta().y() * 0.01f;
+    camera->zoom = std::min(std::max(camera->zoom, 1.0f), 160.0f);  //限制范围
+    this->camera->UpdateProjection(sw, sh);
     this->update();
 }
 
@@ -106,12 +106,9 @@ void OpenGLWidget::LoadSubMesh(const std::shared_ptr<SubMesh>& mesh) {
 }
 
 void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh) {
-    QMatrix4x4 view;
-    view.translate(camera->position);
-    view.rotate(camera->pose_cur);
     graph_shader->bind();
-    graph_shader->setUniformValue("projection", projection);
-    graph_shader->setUniformValue("view", view);
+    graph_shader->setUniformValue("projection", camera->projection);
+    graph_shader->setUniformValue("view", camera->view);
     graph_shader->setUniformValue("model", QMatrix4x4());
     graph_shader->setUniformValue("fTexture", 0);
 //    program->setUniformValue("fLightPos[0]", QVector3D(0, 0, 50));
@@ -127,9 +124,7 @@ void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh) {
     graph_shader->setUniformValue("material.mSpecular", QVector3D(1.0f, 1.0f, 1.0f));
     graph_shader->setUniformValue("material.mShininess", 24.0f);
     for (const auto &submesh: mesh->sub_meshes) {
-        if (!submesh->initialized) {
-            this->LoadSubMesh(submesh);
-        }
+        if (!submesh->initialized) this->LoadSubMesh(submesh);
         for (int i = 0; i < submesh->textures.size(); ++i) {
             auto texture = submesh->textures[i];
             if (texture.gl_texture != nullptr && texture.gl_texture->isCreated()) {
@@ -148,20 +143,15 @@ void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh) {
 }
 
 QVector2D OpenGLWidget::ConvertToNDC(QPoint pos) const {
-    int half_w = screen_width >> 1;
-    int half_h = screen_height >> 1;
+    int half_w = sw >> 1;
+    int half_h = sh >> 1;
     float x = (float)(pos.x() - half_w) / (float)half_w;
     float y = (float)(half_h - pos.y()) / (float)half_h;
     return {x, y};
 }
 
-void OpenGLWidget::UpdateProj() {
-    projection.setToIdentity();
-    projection.perspective(zoom, GLfloat(screen_width) / GLfloat(screen_height), 0.1f, 100.0f);
-}
-
 void OpenGLWidget::SetPoseDefault() {
-    camera->pose = camera->pose_cur = QQuaternion();
+    camera->Reset();
     update();
 }
 
@@ -171,12 +161,11 @@ void OpenGLWidget::AddMesh(const QString &path) {
 }
 
 void OpenGLWidget::DrawPlane() {
-    QMatrix4x4 view;
-    view.translate(camera->position);
-    view.rotate(camera->pose_cur);
     plane_shader->bind();
-    plane_shader->setUniformValue("projection", projection);
-    plane_shader->setUniformValue("view", view);
+    plane_shader->setUniformValue("projection", camera->projection);
+    plane_shader->setUniformValue("view", camera->view);
+    plane_shader->setUniformValue("zNear", camera->near);
+    plane_shader->setUniformValue("zFar", camera->far);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     plane_shader->release();
 }

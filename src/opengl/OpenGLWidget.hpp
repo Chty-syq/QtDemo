@@ -28,8 +28,7 @@ class OpenGLWidget : public QOpenGLWidget, QOpenGLFunctions_3_3_Core {
 Q_OBJECT
 
 public:
-    int screen_width{};
-    int screen_height{};
+    int sw, sh; //屏幕大小
     explicit OpenGLWidget(QWidget *parent);
     ~OpenGLWidget() override;
     std::shared_ptr<QOpenGLShaderProgram> LoadShader(const QString &vs, const QString &fs);
@@ -51,8 +50,6 @@ protected:
 
 private:
     bool mouse_click = false;
-    float zoom = 45.0f;
-    QMatrix4x4 projection;
 
     std::shared_ptr<QOpenGLShaderProgram> graph_shader;
     std::shared_ptr<QOpenGLShaderProgram> plane_shader;
@@ -60,5 +57,4 @@ private:
     std::shared_ptr<ArcballCamera> camera;
     QVector<QVector3D> light_pos;
     QVector<std::shared_ptr<Mesh>> meshes;
-    void UpdateProj();
 };

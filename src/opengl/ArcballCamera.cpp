@@ -5,7 +5,12 @@
 #include "ArcballCamera.hpp"
 
 ArcballCamera::ArcballCamera(QVector3D position, float radius): position(position), radius(radius) {
-    this->pose = QQuaternion();
+    this->Reset();
+}
+
+void ArcballCamera::Reset() {
+    this->pose = this->pose_cur = QQuaternion::fromAxisAndAngle({1, 0, 0}, 90);
+    this->UpdateView();
 }
 
 void ArcballCamera::SetMouseStart(QVector2D pos) {
@@ -30,8 +35,20 @@ void ArcballCamera::Rotate() {
     auto axis = QVector3D::crossProduct(mouse_start, mouse_cur).normalized();
     auto theta = qAcos(QVector3D::dotProduct(mouse_start, mouse_cur));
     pose_cur = QQuaternion::fromAxisAndAngle(axis, qRadiansToDegrees(theta)) * pose;
+    this->UpdateView();
 }
 
 void ArcballCamera::Update() {
     pose = pose_cur;
+}
+
+void ArcballCamera::UpdateProjection(int sw, int sh) {
+    projection.setToIdentity();
+    projection.perspective(zoom, GLfloat(sw) / GLfloat(sh), near, far);
+}
+
+void ArcballCamera::UpdateView() {
+    view.setToIdentity();
+    view.translate(position);
+    view.rotate(pose_cur);
 }
