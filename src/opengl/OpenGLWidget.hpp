@@ -36,6 +36,7 @@ public:
     float diffuse = 0.4f;
     float specular = 0.1f;
     float shininess = 24.0f;
+    bool is_ortho = false;
 
     explicit OpenGLWidget(QWidget *parent);
     ~OpenGLWidget() override;

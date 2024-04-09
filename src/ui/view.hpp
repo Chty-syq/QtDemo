@@ -10,6 +10,7 @@
 #include <QToolBar>
 #include <QFileDialog>
 #include <QDoubleSpinBox>
+#include <QCheckBox>
 #include <memory>
 #include "OpenGLWidget.hpp"
 
@@ -31,6 +32,7 @@ private:
     std::shared_ptr<OpenGLWidget> opengl_widget;
     std::shared_ptr<QSlider> step_slider;
     std::shared_ptr<QPushButton> pose_default_button;
+    std::shared_ptr<QCheckBox> ortho_checkbox;
 
     std::shared_ptr<QTimer> timer;
 

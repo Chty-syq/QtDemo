@@ -38,7 +38,7 @@ void OpenGLWidget::initializeGL() {
 void OpenGLWidget::resizeGL(int w, int h) {
     sw = w;
     sh = h;
-    this->camera->UpdateProjection(w, h);
+    this->camera->aspect = GLfloat(w) / GLfloat(h);
 }
 
 
@@ -76,7 +76,6 @@ void OpenGLWidget::mouseMoveEvent(QMouseEvent *event) {
 void OpenGLWidget::wheelEvent(QWheelEvent *event) {
     camera->zoom -= (float)event->angleDelta().y() * 0.01f;
     camera->zoom = std::min(std::max(camera->zoom, 1.0f), 160.0f);  //限制范围
-    this->camera->UpdateProjection(sw, sh);
     this->update();
 }
 
@@ -121,16 +120,12 @@ void OpenGLWidget::LoadSubMesh(const std::shared_ptr<SubMesh>& mesh) {
 
 void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model) {
     graph_shader->bind();
-    graph_shader->setUniformValue("projection", camera->projection);
-    graph_shader->setUniformValue("view", camera->view);
+    graph_shader->setUniformValue("projection", is_ortho ? camera->GetProjOrtho() : camera->GetProjPerp());
+    graph_shader->setUniformValue("view", camera->GetView());
     graph_shader->setUniformValue("model", model);
     graph_shader->setUniformValue("fTexture", 0);
-//    program->setUniformValue("fLightPos[0]", QVector3D(0, 0, 50));
-//    program->setUniformValue("fLightPos[1]", QVector3D(0, 0, -50));
     graph_shader->setUniformValue("fLightPos[0]", QVector3D(0, 0, 0));
     graph_shader->setUniformValue("fLightPos[1]", camera->position);
-//    graph_shader->setUniformValue("fLightPos[0]", QVector3D(-100, -100, 0));
-//    program->setUniformValue("fLightPos[1]", QVector3D(-50, 0, 0));
     graph_shader->setUniformValue("fViewPos", camera->position);
     graph_shader->setUniformValue("blinn", true);
     graph_shader->setUniformValue("material.mAmbient", QVector3D(1.0f, 1.0f, 1.0f) * ambient);
@@ -176,8 +171,8 @@ void OpenGLWidget::AddMesh(const QString &path) {
 
 void OpenGLWidget::DrawPlane() {
     plane_shader->bind();
-    plane_shader->setUniformValue("projection", camera->projection);
-    plane_shader->setUniformValue("view", camera->view);
+    plane_shader->setUniformValue("projection", camera->GetProjPerp());
+    plane_shader->setUniformValue("view", camera->GetView());
     plane_shader->setUniformValue("zNear", camera->near);
     plane_shader->setUniformValue("zFar", camera->far);
     glDrawArrays(GL_TRIANGLES, 0, 6);
