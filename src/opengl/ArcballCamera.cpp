@@ -9,7 +9,7 @@ ArcballCamera::ArcballCamera(QVector3D position, float radius): position(positio
 }
 
 void ArcballCamera::Reset() {
-    this->pose = this->pose_cur = QQuaternion::fromAxisAndAngle({1, 0, 0}, 90);
+    this->pose = this->pose_cur = QQuaternion::fromAxisAndAngle({0, 1, 0}, 180);
     this->UpdateView();
 }
 

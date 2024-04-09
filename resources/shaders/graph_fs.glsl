@@ -1,6 +1,6 @@
 #version 330 core
 
-#define NUM_POINT_LIGHT 3
+#define NUM_POINT_LIGHT 2
 
 in vec2 fTexCoord;
 in vec3 fNormal;

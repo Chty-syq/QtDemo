@@ -16,5 +16,5 @@ void main() {
     gl_Position = projection * view * model * vec4(vPosition, 1.0);
     fTexCoord = vTexCoord;
     fNormal = mat3(transpose(inverse(model))) * vNormal;
-    fPosition = vec3(model * vec4(vPosition, 1.0f));
+    fPosition = vec3(view * model * vec4(vPosition, 1.0f));
 }

@@ -10,6 +10,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 find_package(Qt5 COMPONENTS Core Gui Widgets REQUIRED)
 add_subdirectory(third-party/assimp)
+add_subdirectory(third-party/json)
 
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.hpp resources/*.qrc)
 
@@ -19,6 +20,7 @@ target_link_libraries(${PROJECT_NAME}
         Qt5::Gui
         Qt5::Widgets
         assimp
+        nlohmann_json::nlohmann_json
         )
 target_include_directories(${PROJECT_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR}/src

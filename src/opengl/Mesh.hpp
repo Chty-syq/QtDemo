@@ -14,17 +14,12 @@
 #include "assimp/Importer.hpp"
 #include "assimp/scene.h"
 #include "assimp/postprocess.h"
+#include "Texture.hpp"
 
 struct Vertex {
     QVector3D position;
     QVector2D tex_coords;
     QVector3D normal;
-};
-
-struct Texture {
-    std::shared_ptr<QOpenGLTexture> gl_texture;
-    aiTextureType type;
-    QString path;
 };
 
 class SubMesh {
@@ -37,6 +32,7 @@ public:
     QOpenGLBuffer vbo, ebo;
     SubMesh();
     ~SubMesh() = default;
+    void SetColor(const QColor &color);
 };
 
 class Mesh {
@@ -46,8 +42,11 @@ public:
     QMap<QString, Texture> textures_loaded;
 
     explicit Mesh(const QString &path);
-    ~Mesh() = default;
+    ~Mesh();
     bool LoadModel(const QString &path);
+    void SetColor(const QColor &color);
+
+private:
     void ProcessNode(aiNode *node, const aiScene *scene);
     void ProcessMesh(aiMesh *mesh, const aiScene *scene);
     QVector<Texture> LoadTexture(aiMaterial* material, aiTextureType type);

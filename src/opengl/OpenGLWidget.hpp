@@ -12,10 +12,12 @@
 #include <QOpenGLShaderProgram>
 #include <QOpenGLFramebufferObject>
 #include <QMouseEvent>
+#include <QTimer>
 #include <memory>
 #include <filesystem>
 #include "Mesh.hpp"
 #include "ArcballCamera.hpp"
+#include "ToothManager.hpp"
 
 namespace fs = std::filesystem;
 
@@ -29,12 +31,18 @@ Q_OBJECT
 
 public:
     int sw, sh; //屏幕大小
+    std::shared_ptr<ToothManager> tooth_manager;
+    float ambient = 0.3f;
+    float diffuse = 0.4f;
+    float specular = 0.1f;
+    float shininess = 24.0f;
+
     explicit OpenGLWidget(QWidget *parent);
     ~OpenGLWidget() override;
     std::shared_ptr<QOpenGLShaderProgram> LoadShader(const QString &vs, const QString &fs);
     QVector2D ConvertToNDC(QPoint pos) const;
     void LoadSubMesh(const std::shared_ptr<SubMesh>& mesh);
-    void DrawMesh(const std::shared_ptr<Mesh>& mesh);
+    void DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model);
     void DrawPlane();
     void AddMesh(const QString &path);
     void SetPoseDefault();
@@ -46,6 +54,7 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
 
 private:

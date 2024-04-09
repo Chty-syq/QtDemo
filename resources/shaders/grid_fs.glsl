@@ -10,7 +10,7 @@ uniform float zNear;
 uniform float zFar;
 
 vec4 compute_grid(vec3 fPos) {
-    vec2 coord = fPos.xz;
+    vec2 coord = fPos.xy;
     vec2 derivative = fwidth(coord);
     vec2 grid = abs(fract(coord - 0.5) - 0.5) / derivative;
     float line = min(grid.x, grid.y);
@@ -19,7 +19,7 @@ vec4 compute_grid(vec3 fPos) {
     float minimumz = min(derivative.y, 1);
     float minimumx = min(derivative.x, 1);
 
-    coord = fPos.xz * 0.1;
+    coord = fPos.xy * 0.1;
     derivative = fwidth(coord);
     grid = abs(fract(coord - 0.5) - 0.5) / derivative;
     line = min(grid.x, grid.y);
@@ -27,7 +27,7 @@ vec4 compute_grid(vec3 fPos) {
 
     vec4 color = alpha1 > 0 ? vec4(vec3(0.6), alpha1) : vec4(vec3(0.4), alpha0);
     if(fPos.x > -minimumx && fPos.x < minimumx)  color.y = 1.0;
-    if(fPos.z > -minimumz && fPos.z < minimumz)  color.x = 1.0;
+    if(fPos.y > -minimumz && fPos.y < minimumz)  color.x = 1.0;
     return color;
 }
 
@@ -46,7 +46,7 @@ float compute_fading(vec3 fPos) {
 }
 
 void main() {
-    float t = -near_point.y / (far_point.y - near_point.y);
+    float t = -near_point.z / (far_point.z - near_point.z);
     vec3 fPos = near_point + t * (far_point - near_point);
     gl_FragDepth = compute_depth(fPos);
     color = compute_grid(fPos) * float(t > 0);

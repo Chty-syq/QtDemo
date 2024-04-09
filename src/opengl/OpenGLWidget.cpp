@@ -6,6 +6,13 @@
 
 OpenGLWidget::OpenGLWidget(QWidget *parent) : QOpenGLWidget(parent) {
     this->camera = std::make_shared<ArcballCamera>(QVector3D(0.0f, 0.0f, -70.0f), 5.0f);
+    this->tooth_manager = std::make_shared<ToothManager>();
+
+    QSurfaceFormat format;  //抗锯齿
+    format.setSamples(4);
+    this->setFormat(format);
+
+    setFocusPolicy(Qt::StrongFocus);
 }
 
 OpenGLWidget::~OpenGLWidget() {
@@ -16,6 +23,8 @@ OpenGLWidget::~OpenGLWidget() {
 
 void OpenGLWidget::initializeGL() {
     initializeOpenGLFunctions();
+    glEnable(GL_MULTISAMPLE);
+
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_BLEND);
     glClearColor(0.25, 0.25, 0.25, 1);
@@ -37,8 +46,8 @@ void OpenGLWidget::paintGL() {
     glDisable(GL_DEPTH_TEST);
     DrawPlane();
     glEnable(GL_DEPTH_TEST);
-    for(const auto &mesh : meshes) {
-        DrawMesh(mesh);
+    for(const auto &[tid, tooth]: tooth_manager->tooth_dict) {
+        DrawMesh(tooth->mesh, tooth->transform);
     }
 }
 
@@ -70,6 +79,11 @@ void OpenGLWidget::wheelEvent(QWheelEvent *event) {
     this->camera->UpdateProjection(sw, sh);
     this->update();
 }
+
+void OpenGLWidget::keyPressEvent(QKeyEvent *event) {
+    if (event->key() == Qt::Key_Space) this->tooth_manager->pause = !this->tooth_manager->pause;
+}
+
 
 std::shared_ptr<QOpenGLShaderProgram> OpenGLWidget::LoadShader(const QString &vs, const QString &fs) {
     auto program = std::make_shared<QOpenGLShaderProgram>();
@@ -105,24 +119,24 @@ void OpenGLWidget::LoadSubMesh(const std::shared_ptr<SubMesh>& mesh) {
     mesh->initialized = true;
 }
 
-void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh) {
+void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model) {
     graph_shader->bind();
     graph_shader->setUniformValue("projection", camera->projection);
     graph_shader->setUniformValue("view", camera->view);
-    graph_shader->setUniformValue("model", QMatrix4x4());
+    graph_shader->setUniformValue("model", model);
     graph_shader->setUniformValue("fTexture", 0);
 //    program->setUniformValue("fLightPos[0]", QVector3D(0, 0, 50));
 //    program->setUniformValue("fLightPos[1]", QVector3D(0, 0, -50));
-    graph_shader->setUniformValue("fLightPos[2]", QVector3D(0, 50, 0));
-    graph_shader->setUniformValue("fLightPos[1]", QVector3D(0, -50, 0));
-    graph_shader->setUniformValue("fLightPos[0]", QVector3D(-50, 0, 0));
+    graph_shader->setUniformValue("fLightPos[0]", QVector3D(0, 0, 0));
+    graph_shader->setUniformValue("fLightPos[1]", camera->position);
+//    graph_shader->setUniformValue("fLightPos[0]", QVector3D(-100, -100, 0));
 //    program->setUniformValue("fLightPos[1]", QVector3D(-50, 0, 0));
     graph_shader->setUniformValue("fViewPos", camera->position);
     graph_shader->setUniformValue("blinn", true);
-    graph_shader->setUniformValue("material.mAmbient", QVector3D(0.1f, 0.1f, 0.1f));
-    graph_shader->setUniformValue("material.mDiffuse", QVector3D(1.0f, 1.0f, 1.0f) * 0.5);
-    graph_shader->setUniformValue("material.mSpecular", QVector3D(1.0f, 1.0f, 1.0f));
-    graph_shader->setUniformValue("material.mShininess", 24.0f);
+    graph_shader->setUniformValue("material.mAmbient", QVector3D(1.0f, 1.0f, 1.0f) * ambient);
+    graph_shader->setUniformValue("material.mDiffuse", QVector3D(1.0f, 1.0f, 1.0f) * diffuse);
+    graph_shader->setUniformValue("material.mSpecular", QVector3D(1.0f, 1.0f, 1.0f) * specular);
+    graph_shader->setUniformValue("material.mShininess", shininess);
     for (const auto &submesh: mesh->sub_meshes) {
         if (!submesh->initialized) this->LoadSubMesh(submesh);
         for (int i = 0; i < submesh->textures.size(); ++i) {
@@ -169,4 +183,3 @@ void OpenGLWidget::DrawPlane() {
     glDrawArrays(GL_TRIANGLES, 0, 6);
     plane_shader->release();
 }
-

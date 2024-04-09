@@ -8,6 +8,8 @@ Mesh::Mesh(const QString &path) {
         qDebug() << "Error load model from " << path;
 }
 
+Mesh::~Mesh() = default;
+
 bool Mesh::LoadModel(const QString &path) {
     Assimp::Importer importer;
     auto scene = importer.ReadFile(path.toStdString(), aiProcess_CalcTangentSpace |
@@ -61,11 +63,7 @@ void Mesh::ProcessMesh(aiMesh *mesh, const aiScene *scene) {
         auto specular_maps = LoadTexture(material, aiTextureType_SPECULAR);
         submesh->textures << diffuse_maps << specular_maps;
     } else {
-        Texture texture;
-        auto image = QImage(10, 10, QImage::Format_RGB32);
-        image.fill(Qt::gray);
-        texture.gl_texture = std::make_shared<QOpenGLTexture>(image);
-        submesh->textures << texture;
+        submesh->textures.push_back(Texture::FromColor(Qt::gray));
     }
     this->sub_meshes.push_back(submesh);
 }
@@ -79,18 +77,26 @@ QVector<Texture> Mesh::LoadTexture(aiMaterial *material, aiTextureType type) {
             textures.push_back(textures_loaded[str.C_Str()]);
         }
         else {
-            Texture texture;
-            texture.gl_texture = std::make_shared<QOpenGLTexture>(QImage(directory + str.C_Str()));
-            texture.type = type;
-            texture.path = str.C_Str();
+            auto texture = Texture::FromPath(directory + str.C_Str());
             textures.push_back(texture);
-            textures_loaded[texture.path] = texture;
+            textures_loaded[str.C_Str()] = texture;
         }
     }
     return textures;
 }
 
+void Mesh::SetColor(const QColor &color) {
+    for(const auto &submesh: sub_meshes) {
+        submesh->SetColor(color);
+    }
+}
+
 SubMesh::SubMesh(): initialized(false) {
     this->vbo = QOpenGLBuffer(QOpenGLBuffer::VertexBuffer);
     this->ebo = QOpenGLBuffer(QOpenGLBuffer::IndexBuffer);
+}
+
+void SubMesh::SetColor(const QColor &color) {
+    this->textures.clear();
+    this->textures.push_back(Texture::FromColor(color));
 }
