@@ -15,6 +15,7 @@ struct Material {
 };
 
 uniform bool blinn;
+uniform float alpha;
 uniform sampler2D fTexture;
 uniform vec3 fViewPos;                              //视点位置
 uniform vec3 fLightPos[NUM_POINT_LIGHT];            //光源位置
@@ -50,5 +51,5 @@ void main() {
     for(int i = 0; i < NUM_POINT_LIGHT; ++i) {
         light += GetLightPoint(fLightPos[i], norm);
     }
-    color = vec4(light, 1.0);
+    color = vec4(light, alpha);
 }

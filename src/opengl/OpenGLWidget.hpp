@@ -37,15 +37,15 @@ public:
     float specular = 0.1f;
     float shininess = 24.0f;
     bool is_ortho = false;
+    bool is_overlay = false;
 
     explicit OpenGLWidget(QWidget *parent);
     ~OpenGLWidget() override;
     std::shared_ptr<QOpenGLShaderProgram> LoadShader(const QString &vs, const QString &fs);
     QVector2D ConvertToNDC(QPoint pos) const;
     void LoadSubMesh(const std::shared_ptr<SubMesh>& mesh);
-    void DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model);
+    void DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model, float alpha);
     void DrawPlane();
-    void AddMesh(const QString &path);
     void SetPoseDefault();
 
 protected:
@@ -60,11 +60,7 @@ protected:
 
 private:
     bool mouse_click = false;
-
     std::shared_ptr<QOpenGLShaderProgram> graph_shader;
     std::shared_ptr<QOpenGLShaderProgram> plane_shader;
-
     std::shared_ptr<ArcballCamera> camera;
-    QVector<QVector3D> light_pos;
-    QVector<std::shared_ptr<Mesh>> meshes;
 };

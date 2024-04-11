@@ -21,6 +21,22 @@
     </sizepolicy>
    </property>
    <layout class="QGridLayout" name="gridLayout">
+    <item row="1" column="0" colspan="2">
+     <widget class="QSlider" name="step_slider">
+      <property name="maximum">
+       <number>21</number>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+      <property name="tickPosition">
+       <enum>QSlider::TicksBothSides</enum>
+      </property>
+      <property name="tickInterval">
+       <number>5</number>
+      </property>
+     </widget>
+    </item>
     <item row="0" column="0">
      <widget class="OpenGLWidget" name="opengl_widget">
       <property name="sizePolicy">
@@ -56,23 +72,17 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="overlay_checkbox">
+        <property name="text">
+         <string>虚化重叠</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="widget" native="true"/>
+      </item>
      </layout>
-    </item>
-    <item row="1" column="0" colspan="2">
-     <widget class="QSlider" name="step_slider">
-      <property name="maximum">
-       <number>21</number>
-      </property>
-      <property name="orientation">
-       <enum>Qt::Horizontal</enum>
-      </property>
-      <property name="tickPosition">
-       <enum>QSlider::TicksBothSides</enum>
-      </property>
-      <property name="tickInterval">
-       <number>5</number>
-      </property>
-     </widget>
     </item>
    </layout>
   </widget>

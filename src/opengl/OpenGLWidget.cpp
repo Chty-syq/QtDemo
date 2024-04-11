@@ -17,22 +17,19 @@ OpenGLWidget::OpenGLWidget(QWidget *parent) : QOpenGLWidget(parent) {
 
 OpenGLWidget::~OpenGLWidget() {
     makeCurrent();
-    meshes.clear();
+    tooth_manager->tooth_dict.clear();
     doneCurrent();
 };
 
 void OpenGLWidget::initializeGL() {
     initializeOpenGLFunctions();
     glEnable(GL_MULTISAMPLE);
-
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_BLEND);
     glClearColor(0.25, 0.25, 0.25, 1);
 
     graph_shader = LoadShader(":/shaders/graph_vs.glsl", ":/shaders/graph_fs.glsl");
     plane_shader = LoadShader(":/shaders/grid_vs.glsl", ":/shaders/grid_fs.glsl");
-
-    light_pos = { QVector3D(0, 50, 0), QVector3D(0, -50, 0), QVector3D(-50, 0, 0) };
 }
 
 void OpenGLWidget::resizeGL(int w, int h) {
@@ -46,8 +43,17 @@ void OpenGLWidget::paintGL() {
     glDisable(GL_DEPTH_TEST);
     DrawPlane();
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    auto cur_step = tooth_manager->cur;
     for(const auto &[tid, tooth]: tooth_manager->tooth_dict) {
-        DrawMesh(tooth->mesh, tooth->transform);
+        DrawMesh(tooth->mesh, tooth->transform, 1.0);
+    }
+    if (this->is_overlay) {
+        tooth_manager->LoadStep(0);
+        for(const auto &[tid, tooth]: tooth_manager->tooth_dict) {
+            DrawMesh(tooth->mesh, tooth->transform, 0.5);
+        }
+        tooth_manager->LoadStep(cur_step);
     }
 }
 
@@ -118,7 +124,7 @@ void OpenGLWidget::LoadSubMesh(const std::shared_ptr<SubMesh>& mesh) {
     mesh->initialized = true;
 }
 
-void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model) {
+void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model, float alpha) {
     graph_shader->bind();
     graph_shader->setUniformValue("projection", is_ortho ? camera->GetProjOrtho() : camera->GetProjPerp());
     graph_shader->setUniformValue("view", camera->GetView());
@@ -128,6 +134,7 @@ void OpenGLWidget::DrawMesh(const std::shared_ptr<Mesh>& mesh, QMatrix4x4 model)
     graph_shader->setUniformValue("fLightPos[1]", camera->position);
     graph_shader->setUniformValue("fViewPos", camera->position);
     graph_shader->setUniformValue("blinn", true);
+    graph_shader->setUniformValue("alpha", alpha);
     graph_shader->setUniformValue("material.mAmbient", QVector3D(1.0f, 1.0f, 1.0f) * ambient);
     graph_shader->setUniformValue("material.mDiffuse", QVector3D(1.0f, 1.0f, 1.0f) * diffuse);
     graph_shader->setUniformValue("material.mSpecular", QVector3D(1.0f, 1.0f, 1.0f) * specular);
@@ -162,11 +169,6 @@ QVector2D OpenGLWidget::ConvertToNDC(QPoint pos) const {
 void OpenGLWidget::SetPoseDefault() {
     camera->Reset();
     update();
-}
-
-void OpenGLWidget::AddMesh(const QString &path) {
-    auto mesh = std::make_shared<Mesh>(path);
-    this->meshes.append(mesh);
 }
 
 void OpenGLWidget::DrawPlane() {

@@ -32,6 +32,8 @@ class ToothManager {
 public:
     std::map<std::string, std::shared_ptr<Tooth>> tooth_dict;
     std::map<std::string, std::vector<std::pair<QVector3D, QQuaternion>>> step_info;
+
+    std::map<std::string, std::shared_ptr<Tooth>> tooth_dict_s;
     int cur = 0;
     int num_steps = 0;
 

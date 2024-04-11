@@ -33,6 +33,7 @@ private:
     std::shared_ptr<QSlider> step_slider;
     std::shared_ptr<QPushButton> pose_default_button;
     std::shared_ptr<QCheckBox> ortho_checkbox;
+    std::shared_ptr<QCheckBox> overlay_checkbox;
 
     std::shared_ptr<QTimer> timer;
 

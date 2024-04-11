@@ -20,6 +20,7 @@ void View::RegisterUI() {
     this->pose_default_button = std::shared_ptr<QPushButton>(ui->pose_default_button);
     this->step_slider = std::shared_ptr<QSlider>(ui->step_slider);
     this->ortho_checkbox = std::shared_ptr<QCheckBox>(ui->ortho_checkbox);
+    this->overlay_checkbox = std::shared_ptr<QCheckBox>(ui->overlay_checkbox);
 
     this->action_load_mesh = std::make_shared<QAction>("Load Mesh", this);
     this->action_load_mesh->setIcon(QIcon("://icons/folder.png"));
@@ -44,6 +45,10 @@ void View::RegisterActions() {
     });
     connect(ortho_checkbox.get(), &QCheckBox::stateChanged, this, [=](int status) {
         this->opengl_widget->is_ortho = status;
+        this->opengl_widget->update();
+    });
+    connect(overlay_checkbox.get(), &QCheckBox::stateChanged, this, [=](int status) {
+        this->opengl_widget->is_overlay = status;
         this->opengl_widget->update();
     });
     connect(action_load_mesh.get(), &QAction::triggered, this, [=]() {
