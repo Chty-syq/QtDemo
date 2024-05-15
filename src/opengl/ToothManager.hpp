@@ -14,34 +14,29 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include "Mesh.hpp"
+#include "Tooth.hpp"
 #include "common/converter.hpp"
 
 using json = nlohmann::json;
 namespace fs = std::filesystem;
 
-class Tooth {
-public:
-    std::shared_ptr<Mesh> mesh;
-    QMatrix4x4 transform;
-    explicit Tooth(const std::shared_ptr<Mesh> &mesh);
-    void set_transform(QMatrix4x4 transform_);
-    void set_transform(QVector3D trans, QQuaternion rotate);
-};
 
 class ToothManager {
 public:
-    std::map<std::string, std::shared_ptr<Tooth>> tooth_dict;
-    std::map<std::string, std::vector<std::pair<QVector3D, QQuaternion>>> step_info;
+    std::map<int, std::shared_ptr<Tooth>> tooth_dict;
+    std::map<int, std::vector<std::pair<QVector3D, QQuaternion>>> step_info;
+    std::vector<std::map<int, std::vector<std::pair<int, double>>>> distances;
+    std::vector<int> tids;
 
-    std::map<std::string, std::shared_ptr<Tooth>> tooth_dict_s;
     int cur = 0;
     int num_steps = 0;
-
     bool pause = true;
 
     explicit ToothManager();
-    void LoadCase(const QString &path);
-    void LoadStep(int step);
+    void set_case(const QString &path);
+    void set_step(int step);
+    auto get_neibors(int tid);
+    void set_distances();
 
 private:
     const std::vector<QColor> colors = {

@@ -11,7 +11,9 @@
 #include <QFileDialog>
 #include <QDoubleSpinBox>
 #include <QCheckBox>
+#include <QTableView>
 #include <memory>
+#include <QStandardItemModel>
 #include "OpenGLWidget.hpp"
 
 QT_BEGIN_NAMESPACE
@@ -34,10 +36,13 @@ private:
     std::shared_ptr<QPushButton> pose_default_button;
     std::shared_ptr<QCheckBox> ortho_checkbox;
     std::shared_ptr<QCheckBox> overlay_checkbox;
+    std::shared_ptr<QTableView> collide_table;
+    std::shared_ptr<QStandardItemModel> collide_model;
 
     std::shared_ptr<QTimer> timer;
 
     void RegisterUI();
     void RegisterActions();
+    void UpdateTable();
 };
 

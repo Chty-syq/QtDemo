@@ -11,10 +11,14 @@
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLBuffer>
 #include <memory>
+#include <iostream>
+#include <fstream>
 #include "assimp/Importer.hpp"
 #include "assimp/scene.h"
 #include "assimp/postprocess.h"
+#include "igl/readSTL.h"
 #include "Texture.hpp"
+#include "collision/sdf_winding_number.hpp"
 
 struct Vertex {
     QVector3D position;
@@ -40,6 +44,10 @@ public:
     QString directory;
     QVector<std::shared_ptr<SubMesh>> sub_meshes;
     QMap<QString, Texture> textures_loaded;
+
+    Eigen::MatrixXd vertices;
+    Eigen::MatrixXi faces;
+    Eigen::MatrixXd normals;
 
     explicit Mesh(const QString &path);
     ~Mesh();

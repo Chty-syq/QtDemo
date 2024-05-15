@@ -4,6 +4,8 @@
 #include "Mesh.hpp"
 
 Mesh::Mesh(const QString &path) {
+    std::ifstream fp(path.toStdString());
+    igl::readSTL(fp, this->vertices, this->faces, this->normals);
     if (!LoadModel(path))
         qDebug() << "Error load model from " << path;
 }

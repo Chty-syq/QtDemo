@@ -19,7 +19,7 @@ public:
 
 App::App() {
     view = std::make_shared<View>();
-};
+}
 
 void App::Run() {
     view->show();

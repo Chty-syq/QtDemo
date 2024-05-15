@@ -9,6 +9,9 @@
 
 View::View(QWidget *parent) : QMainWindow(parent), ui(new Ui::View) {
     ui->setupUi(this);
+
+    this->setWindowTitle("Auto-Step Viewer");
+
     this->RegisterUI();
     this->RegisterActions();
 }
@@ -21,6 +24,7 @@ void View::RegisterUI() {
     this->step_slider = std::shared_ptr<QSlider>(ui->step_slider);
     this->ortho_checkbox = std::shared_ptr<QCheckBox>(ui->ortho_checkbox);
     this->overlay_checkbox = std::shared_ptr<QCheckBox>(ui->overlay_checkbox);
+    this->collide_table = std::shared_ptr<QTableView>(ui->collide_table);
 
     this->action_load_mesh = std::make_shared<QAction>("Load Mesh", this);
     this->action_load_mesh->setIcon(QIcon("://icons/folder.png"));
@@ -32,6 +36,7 @@ void View::RegisterUI() {
     this->addToolBar(tool_bar.get());
 
     this->timer = std::make_shared<QTimer>();
+    this->UpdateTable();
 }
 
 void View::RegisterActions() {
@@ -40,7 +45,8 @@ void View::RegisterActions() {
         this->opengl_widget->SetPoseDefault();
     });
     connect(step_slider.get(), &QSlider::valueChanged, this, [=](int step) {
-        tm->LoadStep(step);
+        tm->set_step(step);
+        this->UpdateTable();
         this->opengl_widget->update();
     });
     connect(ortho_checkbox.get(), &QCheckBox::stateChanged, this, [=](int status) {
@@ -53,7 +59,7 @@ void View::RegisterActions() {
     });
     connect(action_load_mesh.get(), &QAction::triggered, this, [=]() {
         auto path = QFileDialog::getOpenFileName(this);
-        tm->LoadCase(path);
+        tm->set_case(path);
         this->opengl_widget->update();
         this->step_slider->setMaximum(opengl_widget->tooth_manager->num_steps - 1);
     });
@@ -61,4 +67,47 @@ void View::RegisterActions() {
         if(!tm->pause) this->step_slider->setValue((tm->cur + 1) % tm->num_steps);
     });
     timer->start(100);
+}
+
+void View::UpdateTable() {
+    this->collide_model = std::make_shared<QStandardItemModel>();
+    QStringList h_labels = {"L", "R", "O", "OL", "OR"};
+    QStringList v_labels = {};
+
+    if (this->opengl_widget->tooth_manager->num_steps) {
+        auto distance = this->opengl_widget->tooth_manager->distances[this->opengl_widget->tooth_manager->cur];
+        int idx = 0;
+        for(const auto &tid: this->opengl_widget->tooth_manager->tids) {
+            auto &info = distance[tid];
+            v_labels.push_back(QString::number(tid));
+            for(int k = 0; k < info.size(); ++k) {
+                int &neibor = info[k].first;
+                auto item = new QStandardItem();
+                if (neibor) {
+                    double v = std::round(info[k].second * 1000.0) / 1000.0;
+                    item->setText(QString::number(v));
+                    item->setForeground(v >= 0 ? Qt::darkGreen: Qt::darkRed);
+                } else {
+                    item->setText("/");
+                }
+                item->setTextAlignment(Qt::AlignCenter);
+                this->collide_model->setItem(idx, k, item);
+            }
+            ++idx;
+        }
+    } else {
+        for(int i = 17; i >= 11; --i)  v_labels.push_back(QString::number(i));
+        for(int i = 21; i <= 27; ++i)  v_labels.push_back(QString::number(i));
+        for(int i = 37; i >= 31; --i)  v_labels.push_back(QString::number(i));
+        for(int i = 41; i <= 47; ++i)  v_labels.push_back(QString::number(i));
+    }
+
+    this->collide_model->setHorizontalHeaderLabels(h_labels);
+    this->collide_model->setVerticalHeaderLabels(v_labels);
+    this->collide_table->setModel(this->collide_model.get());
+    this->collide_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    this->collide_table->verticalHeader()->setDefaultSectionSize(20);
+    //for (int i = 0; i < 5; ++i)  this->collide_table->setColumnWidth(i, 20);
+    //this->collide_table->resizeColumnsToContents();
+    this->collide_table->show();
 }

@@ -4,3 +4,6 @@
 [submodule "third-party/json"]
 	path = third-party/json
 	url = https://github.com/nlohmann/json.git
+[submodule "third-party/igl"]
+	path = third-party/igl
+	url = https://gitee.com/song-yiqun/libigl.git

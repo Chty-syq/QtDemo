@@ -49,11 +49,11 @@ void OpenGLWidget::paintGL() {
         DrawMesh(tooth->mesh, tooth->transform, 1.0);
     }
     if (this->is_overlay) {
-        tooth_manager->LoadStep(0);
+        tooth_manager->set_step(0);
         for(const auto &[tid, tooth]: tooth_manager->tooth_dict) {
             DrawMesh(tooth->mesh, tooth->transform, 0.5);
         }
-        tooth_manager->LoadStep(cur_step);
+        tooth_manager->set_step(cur_step);
     }
 }
 

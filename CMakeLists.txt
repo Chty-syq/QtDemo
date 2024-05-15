@@ -9,8 +9,11 @@ set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/src/ui)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 find_package(Qt5 COMPONENTS Core Gui Widgets REQUIRED)
+find_package(OpenMP REQUIRED)
+
 add_subdirectory(third-party/assimp)
 add_subdirectory(third-party/json)
+add_subdirectory(third-party/igl)
 
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.hpp resources/*.qrc)
 
@@ -21,8 +24,11 @@ target_link_libraries(${PROJECT_NAME}
         Qt5::Widgets
         assimp
         nlohmann_json::nlohmann_json
+        igl::core
+        OpenMP::OpenMP_CXX
         )
 target_include_directories(${PROJECT_NAME} PUBLIC
+        ${CMAKE_SOURCE_DIR}/include
         ${CMAKE_SOURCE_DIR}/src
         ${CMAKE_SOURCE_DIR}/src/opengl
         )
