@@ -59,7 +59,9 @@ void View::RegisterActions() {
     });
     connect(action_load_mesh.get(), &QAction::triggered, this, [=]() {
         auto path = QFileDialog::getOpenFileName(this);
+        if (path.isEmpty()) return;
         tm->set_case(path);
+        this->UpdateTable();
         this->opengl_widget->update();
         this->step_slider->setMaximum(opengl_widget->tooth_manager->num_steps - 1);
     });
@@ -74,10 +76,11 @@ void View::UpdateTable() {
     QStringList h_labels = {"L", "R", "O", "OL", "OR"};
     QStringList v_labels = {};
 
-    if (this->opengl_widget->tooth_manager->num_steps) {
+    if (this->opengl_widget->tooth_manager->cur < this->opengl_widget->tooth_manager->distances.size()) {
         auto distance = this->opengl_widget->tooth_manager->distances[this->opengl_widget->tooth_manager->cur];
-        int idx = 0;
-        for(const auto &tid: this->opengl_widget->tooth_manager->tids) {
+        auto tids = this->opengl_widget->tooth_manager->tids;
+        for(int i = 0; i < tids.size(); ++i) {
+            auto &tid = tids[i];
             auto &info = distance[tid];
             v_labels.push_back(QString::number(tid));
             for(int k = 0; k < info.size(); ++k) {
@@ -91,9 +94,8 @@ void View::UpdateTable() {
                     item->setText("/");
                 }
                 item->setTextAlignment(Qt::AlignCenter);
-                this->collide_model->setItem(idx, k, item);
+                this->collide_model->setItem(i, k, item);
             }
-            ++idx;
         }
     } else {
         for(int i = 17; i >= 11; --i)  v_labels.push_back(QString::number(i));
@@ -107,7 +109,5 @@ void View::UpdateTable() {
     this->collide_table->setModel(this->collide_model.get());
     this->collide_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     this->collide_table->verticalHeader()->setDefaultSectionSize(20);
-    //for (int i = 0; i < 5; ++i)  this->collide_table->setColumnWidth(i, 20);
-    //this->collide_table->resizeColumnsToContents();
     this->collide_table->show();
 }
